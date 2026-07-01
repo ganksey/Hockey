@@ -16,7 +16,7 @@ name = st.text_input("🔑 Your name")
 
 picks = {}
 
-if st.button("➕ Add Player"):
+if st.button("➕ Add Player", key="add1"):
     st.session_state.custom_players.append({"name": "New Player"})
 
 player_list = ["Mantha", "P. Kane", "Ovi", "Zuccarello", "Ardvanson", "Johanson", "Girioux", "Tarrensenko", "Marchment", "Lee", "Anderson", "Cole", "Jenson", "The bob", "Murray", "Ingram"]
@@ -41,7 +41,7 @@ for i, cp in enumerate(st.session_state.custom_players):
     with col3:
         picks[f"other_{cp['name']}"] = st.text_input("🌍 Other league", key=f"other_custom_{i}")
 
-if st.button("🚀 Submit & Lock Picks"):
+if st.button("🚀 Submit & Lock Picks", key="submit"):
     if name:
         st.session_state.submissions[name] = picks.copy()
         st.success(f"✅ Locked for {name} 🎉")
@@ -49,13 +49,11 @@ if st.button("🚀 Submit & Lock Picks"):
 st.metric("🔒 Locked", f"{len(st.session_state.submissions)}")
 
 delta = FA_OPEN - datetime.now()
-st.metric("⏳ Reveal in", f"{delta.days}d {delta.seconds//3600}h { (delta.seconds//60)%60 }m")
+st.metric("⏳ Reveal in", f"{delta.days}d {delta.seconds//3600}h")
 
-if datetime.now() > FA_OPEN or st.button("🔓 Host Override Reveal"):
+if datetime.now() > FA_OPEN or st.button("🔓 Host Override Reveal", key="reveal"):
     st.write(st.session_state.submissions)
 else:
     st.warning("👁️ Picks hidden from everyone until 36 hours from now")
 
-st.caption("Share the URL with friends. Perfect for the group.")
-
-st.button("➕ Add Player")
+st.caption("Share the URL with friends.")
