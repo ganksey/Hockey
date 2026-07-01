@@ -4,23 +4,22 @@ from datetime import datetime, timedelta
 st.set_page_config(page_title="🔥 FA Blind Pool 🔥", layout="wide")
 st.markdown("<h1 style='color:#00FF00; text-align:center;'>🔥 NHL Free Agency Blind Pool 🔥</h1>", unsafe_allow_html=True)
 
-FA_OPEN = datetime.now() + timedelta(hours=36)
+st.markdown("### 🚀 **3 EASY STEPS** (follow exactly)")
+st.markdown("**STEP 1** → Type your name below → click the big button")
+st.markdown("**STEP 2** → Pick a team for each player in the dropdowns")
+st.markdown("**STEP 3** → Scroll down and lock your picks")
 
-if 'submissions' not in st.session_state:
-    st.session_state.submissions = {}
+name_input = st.text_input("🔑 STEP 1: Type your name", key="name_input")
 
-if 'custom_players' not in st.session_state:
-    st.session_state.custom_players = []
-
-name = st.text_input("🔑 Your name")
+if st.button("🚀 JUMP IN THE POOL!", type="primary", use_container_width=True):
+    if name_input.strip():
+        st.success(f"✅ Welcome {name_input}! You're in the pool. Now do Step 2 👇")
+        st.session_state.player_name = name_input  # saves it
+    else:
+        st.error("You forgot your name!")
 
 picks = {}
-
-if st.button("➕ Add Player", key="add1"):
-    st.session_state.custom_players.append({"name": "New Player"})
-
 player_list = ["Mantha", "P. Kane", "Ovi", "Zuccarello", "Ardvanson", "Johanson", "Girioux", "Tarrensenko", "Marchment", "Lee", "Anderson", "Cole", "Jenson", "The bob", "Murray", "Ingram"]
-
 nhl_teams = ["ANA", "BOS", "BUF", "CGY", "CAR", "CHI", "COL", "CBJ", "DAL", "DET", "EDM", "FLA", "LAK", "MIN", "MTL", "NSH", "NJD", "NYI", "NYR", "OTT", "PHI", "PIT", "SEA", "SJS", "STL", "TBL", "TOR", "UTA", "VAN", "VGK", "WSH", "WPG", "Other"]
 
 for fa in player_list:
@@ -28,51 +27,38 @@ for fa in player_list:
     with col1:
         st.write(f"**{fa}**")
     with col2:
-        picks[fa] = st.selectbox("🏒 NHL Team", nhl_teams, key=f"team_{fa}")
+        picks[fa] = st.selectbox("🏒 STEP 2: Pick Team", nhl_teams, key=f"team_{fa}")
     with col3:
         picks[f"other_{fa}"] = st.text_input("🌍 Other league", key=f"other_{fa}")
 
-for i, cp in enumerate(st.session_state.custom_players):
-    col1, col2, col3 = st.columns([2, 3, 3])
-    with col1:
-        cp["name"] = st.text_input("New player name", value=cp.get("name", ""), key=f"name_{i}")
-    with col2:
-        picks[cp["name"]] = st.selectbox("🏒 NHL Team", nhl_teams, key=f"team_custom_{i}")
-    with col3:
-        picks[f"other_{cp['name']}"] = st.text_input("🌍 Other league", key=f"other_custom_{i}")
-
-if st.button("🚀 Submit & Lock Picks", key="submit"):
-    if name:
-        st.session_state.submissions[name] = picks.copy()
-        st.success(f"✅ Locked for {name} 🎉")
+st.markdown("**STEP 3** → Scroll down and lock 👇")
+if st.button("🚀 SUBMIT & LOCK PICKS (irreversible)", type="primary", use_container_width=True):
+    if "player_name" not in st.session_state or not st.session_state.player_name:
+        st.error("You skipped Step 1 — click the big Jump button first!")
+    else:
+        if st.warning("⚠️ Are you 100% sure? This is irreversible — you cannot change your picks after locking!"):
+            if st.button("✅ YES, LOCK IT FOREVER"):
+                st.session_state.submissions[st.session_state.player_name] = picks.copy()
+                st.success(f"🎉 Locked forever for {st.session_state.player_name}!")
+                st.balloons()
 
 st.metric("🔒 Locked", f"{len(st.session_state.submissions)}")
 
-delta = FA_OPEN - datetime.now()
+delta = datetime.now() + timedelta(hours=36) - datetime.now()
 st.metric("⏳ Reveal in", f"{delta.days}d {delta.seconds//3600}h")
 
-if datetime.now() > FA_OPEN or st.button("🔓 Host Override Reveal", key="reveal"):
-    st.write(st.session_state.submissions)
-else:
-    st.warning("👁️ Picks hidden from everyone until 36 hours from now")
+if st.button("🔓 Host Override Reveal"):
+    st.write(st.session_state.submissions or "No submissions yet")
 
-# ── FIXED HOST ADMIN ──
-st.subheader("🔐 Host Admin - Delete Any Submission")
-host_pass = st.text_input("Host Password", type="password", key="host_pass_key")
+st.caption("Share this page with your friends.")
 
+# Host admin still there
+st.subheader("🔐 Host Admin")
+host_pass = st.text_input("Host Password", type="password")
 if host_pass == "admin123":
     if st.session_state.submissions:
-        name_to_delete = st.selectbox("Choose name to delete", options=list(st.session_state.submissions.keys()), key="delete_select")
-        if st.button("🗑️ Confirm Delete " + (name_to_delete or "")):
-            if name_to_delete in st.session_state.submissions:
-                del st.session_state.submissions[name_to_delete]
-                st.success(f"✅ Deleted {name_to_delete}")
-                st.rerun()
-    else:
-        st.info("No submissions yet")
-else:
-    st.caption("Enter password 'admin123' to unlock delete tools")
-
-st.caption("Share the URL with friends.")
-
-st.button("➕ Add Player", key="add2")
+        name_to_delete = st.selectbox("Delete a submission", options=list(st.session_state.submissions.keys()))
+        if st.button("🗑️ Delete this one"):
+            del st.session_state.submissions[name_to_delete]
+            st.success("Deleted")
+            st.rerun()
