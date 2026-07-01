@@ -56,4 +56,23 @@ if datetime.now() > FA_OPEN or st.button("🔓 Host Override Reveal", key="revea
 else:
     st.warning("👁️ Picks hidden from everyone until 36 hours from now")
 
+# ── FIXED HOST ADMIN ──
+st.subheader("🔐 Host Admin - Delete Any Submission")
+host_pass = st.text_input("Host Password", type="password", key="host_pass_key")
+
+if host_pass == "admin123":
+    if st.session_state.submissions:
+        name_to_delete = st.selectbox("Choose name to delete", options=list(st.session_state.submissions.keys()), key="delete_select")
+        if st.button("🗑️ Confirm Delete " + (name_to_delete or "")):
+            if name_to_delete in st.session_state.submissions:
+                del st.session_state.submissions[name_to_delete]
+                st.success(f"✅ Deleted {name_to_delete}")
+                st.rerun()
+    else:
+        st.info("No submissions yet")
+else:
+    st.caption("Enter password 'admin123' to unlock delete tools")
+
 st.caption("Share the URL with friends.")
+
+st.button("➕ Add Player", key="add2")
